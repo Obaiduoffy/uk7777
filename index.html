@@ -1,0 +1,2815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>UK777 - 3D Crypto Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:"Manrope","Segoe UI",sans-serif;letter-spacing:0.2px}
+    h1,h2,h3,h4,.dash-header h1,.welcome-banner h2,.balance-card .balance-amount,.card h2,.notification-popup h3,.referral-modal h3,.task-reward-modal h3,.code-display-modal h3{font-family:"Sora","Segoe UI",sans-serif;letter-spacing:0.4px}
+
+    /* RESPONSIVE BODY - SCROLLABLE */
+    body{
+      min-height:100vh;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(200,16,46,0.18), transparent 60%),
+        radial-gradient(900px 500px at 110% 10%, rgba(1,33,105,0.35), transparent 60%),
+        linear-gradient(135deg,#0a1024,#0f1a3d,#122559,#0a1024);
+      background-size:400% 400%;
+      animation:gradientShift 18s ease infinite;
+      overflow-x:hidden;
+      overflow-y:auto;
+      position:relative;
+      color:#f5f7ff;
+    }
+    
+    @keyframes gradientShift{
+      0%,100%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+    }
+
+    /* Crypto particles background */
+    .crypto-particles{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+    }
+    .crypto-particle{
+      position:absolute;
+      width:4px;
+      height:4px;
+      background:rgba(191,199,213,0.62);
+      border-radius:50%;
+      animation:float-particle 20s infinite;
+    }
+    @keyframes float-particle{
+      0%,100%{transform:translateY(0) translateX(0);opacity:0}
+      10%{opacity:1}
+      90%{opacity:1}
+      100%{transform:translateY(-100vh) translateX(50px);opacity:0}
+    }
+    
+    /* Loading */
+    #loading-screen{
+      position:fixed;
+      inset:0;
+      background:
+        radial-gradient(600px 400px at 50% 30%, rgba(200,16,46,0.25), transparent 70%),
+        linear-gradient(135deg,#050a1c,#0f1a3d,#050a1c);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      color:#f5f7ff;
+      z-index:999;
+    }
+    .spinner{
+      width:70px;
+      height:70px;
+      border-radius:50%;
+      border:6px solid rgba(255,255,255,0.08);
+      border-top-color:#e6b800;
+      border-right-color:#c8102e;
+      animation:spin 1.2s cubic-bezier(0.68,-0.55,0.265,1.55) infinite;
+      margin-top:28px;
+      box-shadow:0 0 40px rgba(230,184,0,0.35);
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* 3D UK777 Token Animation */
+    .polo-token-3d{
+      width:140px;
+      height:140px;
+      position:relative;
+      transform-style:preserve-3d;
+      animation:spin3d 6s linear infinite;
+      filter:drop-shadow(0 20px 40px rgba(200,16,46,0.35));
+    }
+    @keyframes spin3d{
+      from{transform:rotateY(0deg) rotateX(10deg)}
+      to{transform:rotateY(360deg) rotateX(10deg)}
+    }
+    .token-face{
+      position:absolute;
+      inset:0;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:"Sora",sans-serif;
+      font-size:44px;
+      font-weight:800;
+      letter-spacing:2px;
+      color:#ffffff;
+      text-shadow:0 3px 12px rgba(0,0,0,0.45);
+      background:
+        radial-gradient(circle at 30% 28%, #ffffff 0%, #f4f6ff 18%, #c8102e 42%, #a30d24 65%, #012169 92%);
+      box-shadow:
+        0 18px 44px rgba(1,33,105,0.55),
+        inset 0 4px 12px rgba(255,255,255,0.65),
+        inset 0 -14px 26px rgba(1,33,105,0.5),
+        0 0 0 4px rgba(230,184,0,0.55);
+      border:2px solid rgba(255,255,255,0.85);
+    }
+
+    /* NOTIFICATION POPUP */
+    .notification-popup{
+      position:fixed;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%) perspective(1000px) rotateX(0deg);
+      background:linear-gradient(135deg,#7f8da1,#bfc7d5);
+      color:#fff;
+      padding:28px;
+      border-radius:20px;
+      box-shadow:0 15px 50px rgba(191,199,213,0.52);
+      z-index:1000;
+      max-width:90%;
+      width:420px;
+      text-align:center;
+      animation:popIn3d 0.6s cubic-bezier(0.68,-0.55,0.265,1.55);
+      border:3px solid rgba(238,243,249,0.62);
+    }
+    @keyframes popIn3d{
+      from{transform:translate(-50%,-50%) perspective(1000px) rotateX(-90deg) scale(0.5);opacity:0}
+      to{transform:translate(-50%,-50%) perspective(1000px) rotateX(0deg) scale(1);opacity:1}
+    }
+    .notification-popup h3{
+      font-size:22px;
+      margin-bottom:18px;
+      color:#eef3f9;
+      text-shadow:2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .notification-popup .rewards-list{
+      text-align:left;
+      background:rgba(0,0,0,0.3);
+      padding:16px;
+      border-radius:12px;
+      margin:14px 0;
+      font-size:14px;
+      line-height:2;
+      border:1px solid rgba(238,243,249,0.32);
+    }
+    .notification-popup .close-btn{
+      background:linear-gradient(135deg,#eef3f9,#cfd7e2);
+      color:#111;
+      border:none;
+      padding:12px 24px;
+      border-radius:10px;
+      font-weight:700;
+      cursor:pointer;
+      margin-top:14px;
+      box-shadow:0 4px 15px rgba(238,243,249,0.42);
+      transition:all 0.3s;
+    }
+    .notification-popup .close-btn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 6px 20px rgba(238,243,249,0.62);
+    }
+
+    /* NEW: Referral Code Modal */
+    .referral-modal{
+      position:fixed;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      background:linear-gradient(135deg,#7f8da1,#bfc7d5);
+      color:#fff;
+      padding:32px;
+      border-radius:20px;
+      box-shadow:0 15px 50px rgba(191,199,213,0.52);
+      z-index:1001;
+      max-width:90%;
+      width:400px;
+      text-align:center;
+      border:3px solid rgba(238,243,249,0.62);
+      display:none;
+    }
+    .referral-modal h3{
+      font-size:20px;
+      margin-bottom:18px;
+      color:#eef3f9;
+    }
+    .referral-modal input{
+      width:100%;
+      padding:14px;
+      border-radius:12px;
+      border:2px solid rgba(238,243,249,0.42);
+      margin:14px 0;
+      background:rgba(255,255,255,0.95);
+      outline:none;
+      font-size:16px;
+      text-align:center;
+    }
+    .referral-modal .btn-group{
+      display:flex;
+      gap:10px;
+      margin-top:18px;
+    }
+    .referral-modal button{
+      flex:1;
+      padding:12px;
+      border-radius:10px;
+      border:none;
+      font-weight:700;
+      cursor:pointer;
+      transition:all 0.3s;
+    }
+    .referral-modal .submit-btn{
+      background:linear-gradient(135deg,#eef3f9,#cfd7e2);
+      color:#111;
+    }
+    .referral-modal .cancel-btn{
+      background:rgba(255,255,255,0.2);
+      color:#fff;
+    }
+
+    /* NEW: Code Display Modal */
+    .code-display-modal{
+      position:fixed;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      background:linear-gradient(135deg,#4CAF50,#45a049);
+      color:#fff;
+      padding:32px;
+      border-radius:20px;
+      box-shadow:0 15px 50px rgba(76,175,80,0.5);
+      z-index:1001;
+      max-width:90%;
+      width:400px;
+      text-align:center;
+      border:3px solid rgba(255,255,255,0.3);
+      display:none;
+    }
+    .code-display-modal h3{
+      font-size:20px;
+      margin-bottom:18px;
+    }
+    .code-display-modal .code-box{
+      background:rgba(255,255,255,0.95);
+      color:#333;
+      padding:20px;
+      border-radius:12px;
+      font-size:28px;
+      font-weight:900;
+      letter-spacing:4px;
+      margin:18px 0;
+      border:3px solid rgba(76,175,80,0.5);
+    }
+    .code-display-modal button{
+      width:100%;
+      padding:14px;
+      border-radius:10px;
+      border:none;
+      font-weight:700;
+      cursor:pointer;
+      transition:all 0.3s;
+      margin-top:10px;
+    }
+    .code-display-modal .copy-btn{
+      background:linear-gradient(135deg,#eef3f9,#cfd7e2);
+      color:#111;
+    }
+    .code-display-modal .close-btn{
+      background:rgba(255,255,255,0.2);
+      color:#fff;
+    }
+
+    /* NEW: Notification Icon in Header */
+    .notification-icon{
+      position:relative;
+      width:40px;
+      height:40px;
+      background:linear-gradient(135deg,#eef3f9,#cfd7e2);
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:20px;
+      cursor:pointer;
+      box-shadow:0 4px 15px rgba(238,243,249,0.52);
+      z-index:2;
+      transition:all 0.3s;
+    }
+    .notification-icon:hover{
+      transform:scale(1.1);
+      box-shadow:0 6px 20px rgba(238,243,249,0.72);
+    }
+    .notification-icon .badge{
+      position:absolute;
+      top:-5px;
+      right:-5px;
+      background:#ff4444;
+      color:#fff;
+      width:18px;
+      height:18px;
+      border-radius:50%;
+      font-size:10px;
+      font-weight:900;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    /* FIXED SECTION - RESPONSIVE */
+    .page-section{
+      display:none;
+      min-height:100vh;
+      width:100%;
+      align-items:flex-start;
+      justify-content:center;
+      padding:0;
+      position:relative;
+      z-index:1;
+    }
+
+    .center-flex{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:100%;
+      min-height:100vh;
+      padding:20px;
+    }
+
+    /* 3D card for register/login */
+    .card{
+      width:100%;
+      max-width:420px;
+      background:linear-gradient(135deg,rgba(191,199,213,0.18),rgba(231,237,245,0.12));
+      backdrop-filter:blur(20px);
+      border-radius:24px;
+      padding:32px;
+      box-shadow:0 15px 50px rgba(191,199,213,0.32);
+      text-align:center;
+      transform:perspective(1000px) rotateY(0deg);
+      animation:cardFloat 6s ease-in-out infinite alternate;
+      border:2px solid rgba(191,199,213,0.32);
+    }
+    @keyframes cardFloat{
+      0%{transform:perspective(1000px) rotateY(-5deg) translateY(0)}
+      100%{transform:perspective(1000px) rotateY(5deg) translateY(-10px)}
+    }
+    .card h2{
+      margin-bottom:20px;
+      color:#bfc7d5;
+      font-size:28px;
+      text-shadow:2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .card input,.card select{
+      width:100%;
+      padding:14px;
+      border-radius:12px;
+      border:2px solid rgba(191,199,213,0.32);
+      margin:12px 0;
+      background:rgba(255,255,255,0.9);
+      outline:none;
+      font-size:15px;
+      transition:all 0.3s;
+    }
+    .card input:focus,.card select:focus{
+      box-shadow:0 0 20px rgba(191,199,213,0.62);
+      border-color:#bfc7d5;
+      transform:scale(1.02);
+    }
+    .primary-btn{
+      display:inline-block;
+      background:linear-gradient(135deg,#bfc7d5,#e7edf5);
+      color:#fff;
+      border:none;
+      padding:14px 16px;
+      border-radius:12px;
+      font-weight:700;
+      cursor:pointer;
+      width:100%;
+      margin-top:12px;
+      transition:all 0.3s;
+      box-shadow:0 5px 20px rgba(191,199,213,0.42);
+      font-size:16px;
+    }
+    .primary-btn:hover{
+      transform:translateY(-3px);
+      box-shadow:0 8px 30px rgba(191,199,213,0.62);
+    }
+    .switch-link{
+      margin-top:12px;
+      color:#bfc7d5;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:600;
+    }
+    .switch-link:hover{text-decoration:underline}
+
+    /* DASHBOARD DESIGN - RESPONSIVE */
+    #dashboard{
+      background:linear-gradient(180deg,#09111c,#1b2533);
+      padding:0;
+      min-height:100vh;
+    }
+    .dashboard-container{
+      width:100%;
+      max-width:480px;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      background:linear-gradient(180deg,#09111c,#1b2533);
+      margin:0 auto;
+      position:relative;
+    }
+    
+    /* Header with 3D effect */
+    .dash-header{
+      background:linear-gradient(135deg,#7f8da1,#bfc7d5);
+      padding:18px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      box-shadow:0 4px 20px rgba(191,199,213,0.52);
+      position:relative;
+      overflow:hidden;
+    }
+    .dash-header::before{
+      content:'';
+      position:absolute;
+      top:-50%;
+      left:-50%;
+      width:200%;
+      height:200%;
+      background:linear-gradient(45deg,transparent,rgba(255,255,255,0.1),transparent);
+      animation:headerShine 3s infinite;
+    }
+    @keyframes headerShine{
+      0%{transform:translateX(-100%)}
+      100%{transform:translateX(100%)}
+    }
+    .dash-header .menu-icon{
+      font-size:26px;
+      color:#fff;
+      cursor:pointer;
+      z-index:2;
+    }
+    .dash-header h1{
+      font-size:22px;
+      color:#fff;
+      font-weight:700;
+      flex:1;
+      text-align:center;
+      z-index:2;
+      text-shadow:2px 2px 8px rgba(0,0,0,0.3);
+    }
+    .dash-header .logo-text-polo{color:#fff}
+    .dash-header .logo-text-trading{color:#eef3f9}
+    .dash-header .mascot{
+      width:40px;
+      height:40px;
+      background:linear-gradient(135deg,#eef3f9,#cfd7e2);
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:22px;
+      box-shadow:0 4px 15px rgba(238,243,249,0.52);
+      z-index:2;
+    }
+    
+    /* 3D UK777 Token on Dashboard */
+    .dashboard-token-3d{
+      position:absolute;
+      top:80px;
+      right:20px;
+      width:80px;
+      height:80px;
+      transform-style:preserve-3d;
+      animation:dashTokenFloat 8s ease-in-out infinite;
+      z-index:10;
+      pointer-events:none;
+    }
+    @keyframes dashTokenFloat{
+      0%,100%{transform:translateY(0) rotateY(0deg) rotateX(10deg)}
+      25%{transform:translateY(-20px) rotateY(90deg) rotateX(10deg)}
+      50%{transform:translateY(0) rotateY(180deg) rotateX(10deg)}
+      75%{transform:translateY(-20px) rotateY(270deg) rotateX(10deg)}
+    }
+    .dash-token-face{
+      position:absolute;
+      width:80px;
+      height:80px;
+      background:linear-gradient(135deg,#bfc7d5,#e7edf5);
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:28px;
+      font-weight:900;
+      color:#fff;
+      text-shadow:2px 2px 6px rgba(0,0,0,0.5);
+      box-shadow:0 8px 30px rgba(191,199,213,0.72);
+      border:3px solid #eef3f9;
+    }
+    
+    /* Welcome Banner */
+    .welcome-banner{
+      background:linear-gradient(135deg,#7f8da1,#bfc7d5);
+      padding:18px 20px;
+      border-radius:16px;
+      margin:16px;
+      text-align:center;
+      box-shadow:0 6px 20px rgba(191,199,213,0.42);
+      border:2px solid rgba(238,243,249,0.32);
+    }
+    .welcome-banner h2{
+      color:#fff;
+      font-size:20px;
+      font-weight:600;
+      margin:0;
+      text-shadow:2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    /* Balance Card with 3D effect */
+    .balance-card{
+      background:linear-gradient(135deg,rgba(191,199,213,0.92),rgba(231,237,245,0.92));
+      margin:8px 16px 16px;
+      padding:24px;
+      border-radius:20px;
+      text-align:center;
+      box-shadow:0 8px 30px rgba(191,199,213,0.52);
+      position:relative;
+      transform:perspective(1000px) rotateX(2deg);
+      animation:balanceFloat 4s ease-in-out infinite;
+      border:2px solid rgba(238,243,249,0.42);
+    }
+    @keyframes balanceFloat{
+      0%,100%{transform:perspective(1000px) rotateX(2deg) translateY(0)}
+      50%{transform:perspective(1000px) rotateX(-2deg) translateY(-5px)}
+    }
+    .balance-card .balance-label{
+      font-size:15px;
+      color:rgba(255,255,255,0.9);
+      margin-bottom:10px;
+      font-weight:600;
+    }
+    .balance-card .balance-amount{
+      font-size:36px;
+      font-weight:900;
+      color:#fff;
+      margin-bottom:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+      text-shadow:3px 3px 8px rgba(0,0,0,0.4);
+    }
+    .secret-btn{
+      background:linear-gradient(135deg,#eef3f9,#cfd7e2);
+      color:#bfc7d5;
+      border:none;
+      width:36px;
+      height:36px;
+      border-radius:50%;
+      font-size:20px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 4px 15px rgba(238,243,249,0.52);
+      transition:all 0.3s;
+    }
+    .secret-btn:hover{
+      transform:scale(1.15) rotate(180deg);
+      box-shadow:0 6px 20px rgba(238,243,249,0.72);
+    }
+    
+    .hidden-dot-btn{
+      background:transparent;
+      border:none;
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      cursor:pointer;
+      opacity:0.1;
+      transition:opacity 0.3s;
+      padding:0;
+      margin:0;
+    }
+    .hidden-dot-btn:hover{opacity:0.5}
+    
+    .balance-card .profit-badge{
+      display:inline-block;
+      background:rgba(255,255,255,0.3);
+      color:#fff;
+      padding:8px 20px;
+      border-radius:25px;
+      font-size:14px;
+      font-weight:700;
+      box-shadow:0 3px 10px rgba(0,0,0,0.2);
+    }
+    
+    /* Referral Section */
+    .referral-section{padding:0 16px 16px}
+    .referral-label{
+      color:#bfc7d5;
+      font-size:15px;
+      text-align:center;
+      margin-bottom:6px;
+      font-weight:700;
+    }
+    .referral-box{
+      background:rgba(191,199,213,0.22);
+      padding:14px 18px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+      border:2px solid rgba(191,199,213,0.32);
+      backdrop-filter:blur(10px);
+    }
+    .referral-box input{
+      border:none;
+      background:transparent;
+      flex:1;
+      font-size:13px;
+      color:#fff;
+      outline:none;
+    }
+    .copy-icon{
+      background:linear-gradient(135deg,#bfc7d5,#e7edf5);
+      color:#fff;
+      border:none;
+      padding:8px 14px;
+      border-radius:8px;
+      cursor:pointer;
+      font-size:12px;
+      font-weight:700;
+      transition:all 0.3s;
+      box-shadow:0 3px 10px rgba(191,199,213,0.42);
+    }
+    .copy-icon:hover{
+      transform:translateY(-2px);
+      box-shadow:0 5px 15px rgba(191,199,213,0.62);
+    }
+    
+    /* Action Buttons with 3D effect */
+    .action-buttons{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+      padding:0 16px 16px;
+    }
+    .action-btn{
+      background:linear-gradient(135deg,rgba(191,199,213,0.22),rgba(231,237,245,0.18));
+      border:2px solid rgba(191,199,213,0.32);
+      padding:16px 10px;
+      border-radius:16px;
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:10px;
+      box-shadow:0 4px 15px rgba(191,199,213,0.22);
+      transition:all 0.3s;
+      backdrop-filter:blur(10px);
+    }
+    .action-btn:hover{
+      transform:translateY(-4px) perspective(500px) rotateX(5deg);
+      box-shadow:0 8px 25px rgba(191,199,213,0.42);
+    }
+    .action-btn .icon{
+      width:50px;
+      height:50px;
+      background:linear-gradient(135deg,#bfc7d5,#e7edf5);
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:24px;
+      color:#fff;
+      box-shadow:0 4px 15px rgba(191,199,213,0.52);
+    }
+    .action-btn .label{
+      font-size:13px;
+      color:#bfc7d5;
+      font-weight:700;
+    }
+
+    /* Task Section */
+    .task-section{padding:0 16px 16px;position:relative}
+    .task-btn-main{
+      background:linear-gradient(135deg,#7f8da1,#bfc7d5);
+      color:#fff;
+      border:none;
+      padding:16px;
+      border-radius:14px;
+      width:100%;
+      font-size:17px;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:0 6px 20px rgba(191,199,213,0.42);
+      transition:all 0.3s;
+      border:2px solid rgba(238,243,249,0.32);
+    }
+    .task-btn-main:hover:not(:disabled){
+      transform:translateY(-3px);
+      box-shadow:0 10px 30px rgba(191,199,213,0.62);
+    }
+    .task-btn-main:disabled{
+      opacity:0.5;
+      cursor:not-allowed;
+    }
+
+    .task-dot-btn{
+      position:absolute;
+      right:20px;
+      top:8px;
+      background:transparent;
+      border:none;
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      cursor:pointer;
+      opacity:0.1;
+      transition:opacity 0.3s;
+      padding:0;
+      z-index:10;
+    }
+    .task-dot-btn:hover{opacity:0.5}
+
+    .timer-display{
+      color:#bfc7d5;
+      text-align:center;
+      margin-top:10px;
+      font-size:14px;
+      background:rgba(191,199,213,0.22);
+      padding:10px;
+      border-radius:10px;
+      font-weight:600;
+      border:1px solid rgba(191,199,213,0.32);
+    }
+
+    /* NEW: Task Reward Button */
+    .task-reward-section{
+      padding:0 16px 16px;
+      margin-top:10px;
+    }
+    .task-reward-btn{
+      background:linear-gradient(135deg,#9C27B0,#BA68C8);
+      color:#fff;
+      border:none;
+      padding:16px;
+      border-radius:14px;
+      width:100%;
+      font-size:17px;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:0 6px 20px rgba(156,39,176,0.4);
+      transition:all 0.3s;
+      border:2px solid rgba(186,104,200,0.3);
+    }
+    .task-reward-btn:hover{
+      transform:translateY(-3px);
+      box-shadow:0 10px 30px rgba(156,39,176,0.6);
+    }
+
+    /* NEW: Task Reward Modal */
+    .task-reward-modal{
+      position:fixed;
+      top:50%;
+      left:50%;
+      transform:translate(-50%,-50%);
+      background:linear-gradient(135deg,#9C27B0,#BA68C8);
+      color:#fff;
+      padding:32px;
+      border-radius:20px;
+      box-shadow:0 15px 50px rgba(156,39,176,0.5);
+      z-index:1001;
+      max-width:90%;
+      width:400px;
+      text-align:center;
+      border:3px solid rgba(255,255,255,0.3);
+      display:none;
+    }
+    .task-reward-modal h3{
+      font-size:20px;
+      margin-bottom:18px;
+    }
+    .task-reward-modal input{
+      width:100%;
+      padding:14px;
+      border-radius:12px;
+      border:2px solid rgba(255,255,255,0.4);
+      margin:14px 0;
+      background:rgba(255,255,255,0.95);
+      outline:none;
+      font-size:16px;
+      text-align:center;
+      color:#333;
+    }
+    .task-reward-modal .btn-group{
+      display:flex;
+      gap:10px;
+      margin-top:18px;
+    }
+    .task-reward-modal button{
+      flex:1;
+      padding:12px;
+      border-radius:10px;
+      border:none;
+      font-weight:700;
+      cursor:pointer;
+      transition:all 0.3s;
+    }
+    .task-reward-modal .submit-btn{
+      background:linear-gradient(135deg,#eef3f9,#cfd7e2);
+      color:#111;
+    }
+    .task-reward-modal .cancel-btn{
+      background:rgba(255,255,255,0.2);
+      color:#fff;
+    }
+    .task-reward-modal .message{
+      margin-top:14px;
+      font-size:14px;
+      font-weight:600;
+    }
+
+    /* KYC SECTION STYLES */
+    .kyc-section{
+      padding:0 16px 16px;
+      margin-top:10px;
+    }
+    
+    .kyc-toggle-btn{
+      background:linear-gradient(135deg,#4CAF50,#45a049);
+      color:#fff;
+      border:none;
+      padding:16px;
+      border-radius:14px;
+      width:100%;
+      font-size:17px;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:0 6px 20px rgba(76,175,80,0.4);
+      transition:all 0.3s;
+      border:2px solid rgba(76,175,80,0.3);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+    }
+    
+    .kyc-toggle-btn:hover{
+      transform:translateY(-3px);
+      box-shadow:0 10px 30px rgba(76,175,80,0.6);
+    }
+    
+    .kyc-form-container{
+      display:none;
+      background:linear-gradient(135deg,rgba(76,175,80,0.15),rgba(76,175,80,0.1));
+      backdrop-filter:blur(20px);
+      border-radius:16px;
+      padding:20px;
+      margin-top:12px;
+      border:2px solid rgba(76,175,80,0.3);
+      box-shadow:0 8px 25px rgba(76,175,80,0.2);
+    }
+    
+    .kyc-form-container.active{
+      display:block;
+      animation:slideDown 0.4s ease-out;
+    }
+    
+    @keyframes slideDown{
+      from{
+        opacity:0;
+        transform:translateY(-20px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+    
+    .kyc-input-box{
+      margin:14px 0;
+    }
+    
+    .kyc-input-box label{
+      display:block;
+      margin-bottom:8px;
+      font-size:14px;
+      color:#4CAF50;
+      font-weight:700;
+    }
+    
+    .kyc-input-box input[type="text"],
+    .kyc-input-box input[type="password"],
+    .kyc-input-box input[type="file"]{
+      width:100%;
+      padding:12px;
+      border:2px solid rgba(76,175,80,0.4);
+      border-radius:10px;
+      font-size:14px;
+      outline:none;
+      background:rgba(255,255,255,0.95);
+      transition:all 0.3s;
+    }
+    
+    .kyc-input-box input:focus{
+      border-color:#4CAF50;
+      box-shadow:0 0 15px rgba(76,175,80,0.4);
+      transform:scale(1.02);
+    }
+    
+    .kyc-image-preview{
+      margin-top:10px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    
+    .kyc-image-preview img{
+      max-width:120px;
+      max-height:120px;
+      border-radius:8px;
+      border:2px solid rgba(76,175,80,0.4);
+      box-shadow:0 4px 15px rgba(76,175,80,0.3);
+    }
+    
+    .kyc-submit-btn{
+      background:linear-gradient(135deg,#4CAF50,#45a049);
+      color:#fff;
+      border:none;
+      padding:14px;
+      border-radius:12px;
+      width:100%;
+      font-size:16px;
+      font-weight:700;
+      cursor:pointer;
+      margin-top:16px;
+      transition:all 0.3s;
+      box-shadow:0 5px 20px rgba(76,175,80,0.4);
+    }
+    
+    .kyc-submit-btn:hover{
+      transform:translateY(-3px);
+      box-shadow:0 8px 30px rgba(76,175,80,0.6);
+    }
+    
+    .kyc-submit-btn:disabled{
+      opacity:0.5;
+      cursor:not-allowed;
+    }
+    
+    .kyc-status-badge{
+      display:inline-block;
+      padding:10px 20px;
+      border-radius:25px;
+      font-size:14px;
+      font-weight:700;
+      margin-top:12px;
+      text-align:center;
+    }
+    
+    .kyc-status-pending{
+      background:rgba(238,243,249,0.22);
+      color:#FFC107;
+      border:2px solid rgba(238,243,249,0.42);
+    }
+    
+    .kyc-status-approved{
+      background:rgba(76,175,80,0.2);
+      color:#4CAF50;
+      border:2px solid rgba(76,175,80,0.4);
+    }
+    
+    .kyc-note{
+      font-size:13px;
+      color:#4CAF50;
+      margin-top:8px;
+      font-weight:500;
+      text-align:center;
+    }
+    
+    .kyc-warning{
+      background:rgba(255,87,34,0.2);
+      color:#FF5722;
+      padding:12px;
+      border-radius:8px;
+      margin:10px 0;
+      font-size:13px;
+      font-weight:600;
+      border:2px solid rgba(255,87,34,0.4);
+      text-align:center;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav{
+      background:linear-gradient(135deg,#09111c,#7f8da1);
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      padding:12px 0;
+      margin-top:auto;
+      box-shadow:0 -4px 20px rgba(191,199,213,0.42);
+      position:sticky;
+      bottom:0;
+      border-top:2px solid rgba(191,199,213,0.32);
+    }
+    .nav-item{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:5px;
+      color:#fff;
+      font-size:12px;
+      cursor:pointer;
+      padding:8px 0;
+      border:none;
+      background:transparent;
+      transition:all 0.3s;
+      font-weight:600;
+    }
+    .nav-item .nav-icon{
+      font-size:24px;
+      margin-bottom:3px;
+    }
+    .nav-item:hover{
+      transform:translateY(-3px);
+      color:#eef3f9;
+    }
+
+    /* Other pages container */
+    .container{
+      width:100%;
+      max-width:460px;
+      background:linear-gradient(135deg,rgba(191,199,213,0.18),rgba(231,237,245,0.12));
+      backdrop-filter:blur(20px);
+      border-radius:20px;
+      padding:28px;
+      box-shadow:0 15px 40px rgba(191,199,213,0.32);
+      text-align:center;
+      margin:20px auto;
+      border:2px solid rgba(191,199,213,0.32);
+    }
+    .btn{
+      background:linear-gradient(135deg,#7f8da1,#bfc7d5);
+      color:#fff;
+      border:none;
+      padding:14px;
+      border-radius:12px;
+      cursor:pointer;
+      width:100%;
+      transition:all 0.3s;
+      font-weight:700;
+      font-size:15px;
+      box-shadow:0 5px 20px rgba(191,199,213,0.42);
+    }
+    .btn:hover{
+      transform:translateY(-3px);
+      box-shadow:0 8px 30px rgba(191,199,213,0.62);
+    }
+
+    .input-box{margin:14px 0}
+    .input-box label{
+      display:block;
+      margin-bottom:8px;
+      font-size:15px;
+      color:#bfc7d5;
+      text-align:left;
+      font-weight:700;
+    }
+    .input-box input[type="text"],
+    .input-box input[type="number"],
+    .input-box input[type="file"],
+    .input-box select{
+      width:100%;
+      padding:12px;
+      border:2px solid rgba(191,199,213,0.42);
+      border-radius:10px;
+      font-size:14px;
+      outline:none;
+      background:rgba(255,255,255,0.9);
+      transition:all 0.3s;
+    }
+    .input-box input:focus,
+    .input-box select:focus{
+      border-color:#bfc7d5;
+      box-shadow:0 0 15px rgba(191,199,213,0.42);
+      transform:scale(1.02);
+    }
+
+    .note{
+      font-size:13px;
+      color:#e7edf5;
+      margin-top:8px;
+      text-align:left;
+      font-weight:500;
+    }
+    .success{
+      color:#4CAF50;
+      font-weight:700;
+      margin-top:10px;
+      font-size:15px;
+    }
+    .error{
+      color:#ff4444;
+      font-weight:700;
+      margin-top:10px;
+      font-size:15px;
+    }
+    .muted{
+      color:#bfc7d5;
+      font-size:14px;
+      margin-top:8px;
+      font-weight:600;
+    }
+
+    .recharge-qr{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:14px;
+      margin:14px 0;
+    }
+    .qr-img{
+      width:170px;
+      height:170px;
+      border-radius:12px;
+      background:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 8px 25px rgba(191,199,213,0.32);
+      border:3px solid rgba(191,199,213,0.42);
+    }
+    .address-box{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      background:rgba(191,199,213,0.22);
+      padding:12px;
+      border-radius:10px;
+      border:2px solid rgba(191,199,213,0.32);
+    }
+    .address-input{
+      border:none;
+      background:transparent;
+      font-size:13px;
+      width:100%;
+      color:#fff;
+      font-weight:600;
+    }
+
+    /* Page backgrounds */
+    #recharge,#verify,#withdraw,#team{
+      background:linear-gradient(120deg,#09111c,#1b2533);
+    }
+
+    /* Verification Code Input - Special Style */
+    .code-input-group{
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      margin:16px 0;
+    }
+    .code-digit{
+      width:60px;
+      height:60px;
+      font-size:28px;
+      font-weight:900;
+      text-align:center;
+      border:3px solid rgba(191,199,213,0.52);
+      border-radius:12px;
+      background:rgba(255,255,255,0.95);
+      color:#bfc7d5;
+      outline:none;
+      transition:all 0.3s;
+    }
+    .code-digit:focus{
+      border-color:#bfc7d5;
+      box-shadow:0 0 20px rgba(191,199,213,0.62);
+      transform:scale(1.1);
+    }
+
+    /* Screenshot Preview */
+    .screenshot-preview{
+      margin:16px 0;
+      text-align:center;
+    }
+    .screenshot-preview img{
+      max-width:100%;
+      max-height:200px;
+      border-radius:12px;
+      border:3px solid rgba(191,199,213,0.42);
+      box-shadow:0 6px 20px rgba(191,199,213,0.32);
+    }
+
+    /* Responsive */
+    @media(max-width:480px){
+      .card,.container{
+        padding:22px;
+        width:100%;
+        max-width:360px;
+      }
+      .dashboard-container{max-width:100%}
+      .balance-card{padding:20px;margin:8px 12px 12px}
+      .balance-card .balance-amount{font-size:32px}
+      .action-buttons{gap:12px;padding:0 12px 12px}
+      .action-btn{padding:14px 8px}
+      .action-btn .icon{width:46px;height:46px;font-size:22px}
+      .action-btn .label{font-size:12px}
+      .dash-header h1{font-size:20px}
+      .welcome-banner{margin:12px;padding:16px}
+      .welcome-banner h2{font-size:18px}
+      .code-digit{width:50px;height:50px;font-size:24px}
+    }
+
+    /* NEW: Withdraw Form Container */
+    .withdraw-form-container{
+      display:none;
+      margin-top:20px;
+      animation:slideDown 0.4s ease-out;
+    }
+    .withdraw-form-container.active{
+      display:block;
+    }
+  
+
+    /* === UK777 Royal Union Theme Override === */
+    :root{
+      --china-bg-1:#0a1024;
+      --china-bg-2:#0f1a3d;
+      --china-bg-3:#122559;
+      --china-panel-1:rgba(18,37,89,0.55);
+      --china-panel-2:rgba(10,16,36,0.65);
+      --china-panel-3:rgba(255,255,255,0.06);
+      --china-line:rgba(230,184,0,0.25);
+      --china-text:#f5f7ff;
+      --china-muted:#b8c2e0;
+      --china-dark:#050a1c;
+      --china-glow:rgba(200,16,46,0.35);
+      --china-bright:#ffffff;
+      --uk-red:#c8102e;
+      --uk-navy:#012169;
+      --uk-gold:#e6b800;
+    }
+
+    body::before{
+      content:'';
+      position:fixed;
+      inset:-20%;
+      pointer-events:none;
+      z-index:0;
+      background:
+        linear-gradient(115deg,transparent 20%,rgba(230,184,0,0.06) 42%,rgba(255,255,255,0.08) 50%,rgba(200,16,46,0.06) 58%,transparent 80%),
+        radial-gradient(circle at 20% 20%, rgba(200,16,46,0.18), transparent 32%),
+        radial-gradient(circle at 80% 30%, rgba(230,184,0,0.15), transparent 34%);
+      animation:chinaSheen 16s linear infinite;
+    }
+    @keyframes chinaSheen{
+      from{transform:translateX(-18%) translateY(-2%) rotate(8deg)}
+      50%{transform:translateX(8%) translateY(2%) rotate(8deg)}
+      to{transform:translateX(18%) translateY(-2%) rotate(8deg)}
+    }
+
+    .crypto-particle{
+      background:rgba(230,184,0,0.5)!important;
+      box-shadow:0 0 14px rgba(230,184,0,0.6),0 0 30px rgba(200,16,46,0.35);
+    }
+
+    .card,
+    .notification-popup,
+    .referral-modal,
+    .task-reward-modal,
+    .code-display-modal,
+    .welcome-banner,
+    .balance-card,
+    .referral-box,
+    .action-btn,
+    .dash-header,
+    .container,
+    .withdraw-form-container,
+    .kyc-form-container{
+      background:
+        linear-gradient(145deg, rgba(18,37,89,0.72), rgba(10,16,36,0.78) 60%, rgba(1,33,105,0.65) 100%) !important;
+      border:1px solid rgba(230,184,0,0.28) !important;
+      box-shadow:
+        0 18px 44px rgba(0,0,0,0.45),
+        0 2px 8px rgba(200,16,46,0.15),
+        inset 1px 1px 0 rgba(255,255,255,0.08),
+        inset -1px -1px 0 rgba(230,184,0,0.15) !important;
+      backdrop-filter:blur(16px) saturate(140%);
+    }
+
+    .card,
+    .balance-card,
+    .action-btn,
+    .notification-popup,
+    .referral-modal,
+    .task-reward-modal,
+    .code-display-modal,
+    .welcome-banner,
+    .dash-header,
+    .container,
+    .withdraw-form-container,
+    .kyc-form-container{
+      position:relative;
+      overflow:hidden;
+    }
+    .card::before,
+    .balance-card::before,
+    .action-btn::before,
+    .dash-header::before,
+    .welcome-banner::before,
+    .container::before,
+    .notification-popup::before,
+    .referral-modal::before,
+    .task-reward-modal::before,
+    .code-display-modal::before{
+      content:'';
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background:linear-gradient(120deg, transparent 12%, rgba(230,184,0,0.18) 40%, rgba(255,255,255,0.35) 50%, rgba(200,16,46,0.18) 60%, transparent 88%);
+      transform:translateX(-120%);
+      animation:panelSweep 8s ease-in-out infinite;
+    }
+    @keyframes panelSweep{
+      0%,18%{transform:translateX(-120%)}
+      42%,100%{transform:translateX(120%)}
+    }
+
+    .primary-btn,
+    .task-btn-main,
+    .copy-icon,
+    .secret-btn,
+    .notification-popup .close-btn,
+    .referral-modal .submit-btn,
+    .task-reward-modal .submit-btn,
+    .code-display-modal .copy-btn,
+    .code-display-modal .close-btn,
+    .kyc-submit-btn,
+    .kyc-toggle-btn,
+    button.action-btn,
+    .back-btn,
+    .submit-btn{
+      background:linear-gradient(145deg,#c8102e 0%,#a30d24 55%,#012169 100%) !important;
+      color:#ffffff !important;
+      border:1px solid rgba(230,184,0,0.55) !important;
+      box-shadow:
+        0 10px 24px rgba(200,16,46,0.38),
+        0 0 0 1px rgba(230,184,0,0.15),
+        inset 0 1px 0 rgba(255,255,255,0.35),
+        inset 0 -6px 12px rgba(0,0,0,0.28) !important;
+    }
+
+    .primary-btn:hover,
+    .task-btn-main:hover:not(:disabled),
+    .copy-icon:hover,
+    .secret-btn:hover,
+    .notification-popup .close-btn:hover,
+    .referral-modal .submit-btn:hover,
+    .task-reward-modal .submit-btn:hover,
+    .code-display-modal .copy-btn:hover,
+    .code-display-modal .close-btn:hover,
+    .kyc-submit-btn:hover,
+    .kyc-toggle-btn:hover,
+    .back-btn:hover{
+      transform:translateY(-3px) scale(1.01);
+      box-shadow:
+        0 16px 32px rgba(200,16,46,0.5),
+        0 0 24px rgba(230,184,0,0.35),
+        inset 0 1px 0 rgba(255,255,255,0.5),
+        inset 0 -8px 16px rgba(0,0,0,0.3) !important;
+    }
+
+    .referral-modal .cancel-btn,
+    .task-reward-modal .cancel-btn{
+      background:linear-gradient(145deg,rgba(255,255,255,0.12),rgba(255,255,255,0.05)) !important;
+      color:#f5f7ff !important;
+      border:1px solid rgba(230,184,0,0.35) !important;
+    }
+
+    .token-face,
+    .dash-token-face,
+    .dash-header .mascot{
+      background:radial-gradient(circle at 30% 28%, #ffffff 0%, #f4f6ff 18%, #c8102e 44%, #a30d24 68%, #012169 92%) !important;
+      color:#ffffff !important;
+      border:2px solid rgba(255,255,255,0.85) !important;
+      box-shadow:
+        0 18px 44px rgba(1,33,105,0.55),
+        0 0 0 3px rgba(230,184,0,0.55),
+        inset 0 3px 10px rgba(255,255,255,0.65),
+        inset 0 -12px 22px rgba(1,33,105,0.5) !important;
+      text-shadow:0 2px 8px rgba(0,0,0,0.4) !important;
+      font-family:"Sora","Segoe UI",sans-serif;
+      font-weight:800;
+      letter-spacing:1.5px;
+    }
+
+    .dash-header h1,
+    .welcome-banner h2,
+    .balance-card .balance-amount,
+    .notification-popup h3,
+    .referral-modal h3,
+    .task-reward-modal h3,
+    .referral-label,
+    .card h2,
+    .switch-link,
+    .code-display-modal h3,
+    .kyc-input-box label,
+    .input-box label{
+      color:var(--china-text) !important;
+      text-shadow:0 1px 3px rgba(0,0,0,0.35);
+    }
+
+    .dash-header .logo-text-polo{
+      color:#ffffff !important;
+      letter-spacing:1px;
+      font-weight:800;
+    }
+    .dash-header .logo-text-trading{
+      background:linear-gradient(90deg,#e6b800,#ffd94d,#e6b800);
+      -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+      letter-spacing:1px;
+      font-weight:800;
+    }
+
+    /* UK logo badge in header */
+    .uk-logo-badge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      width:42px;height:42px;
+      border-radius:12px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,0.35), transparent 55%),
+        linear-gradient(145deg,#c8102e 0%,#a30d24 45%,#012169 100%);
+      color:#fff;
+      font-family:"Sora",sans-serif;
+      font-weight:800;
+      font-size:16px;
+      letter-spacing:1.5px;
+      margin-right:12px;
+      box-shadow:
+        0 10px 22px rgba(200,16,46,0.45),
+        0 0 0 2px rgba(230,184,0,0.7),
+        inset 0 1px 0 rgba(255,255,255,0.55);
+      border:1px solid rgba(255,255,255,0.4);
+      text-shadow:0 2px 4px rgba(0,0,0,0.35);
+    }
+
+    .balance-card .balance-label,
+    .balance-card .profit-badge,
+    .referral-box input,
+    .welcome-banner p,
+    .card p,
+    .notification-popup,
+    .referral-modal,
+    .task-reward-modal,
+    .kyc-note,
+    .kyc-warning,
+    .input-box input,
+    .input-box select,
+    .card input,
+    .card select{
+      color:var(--china-text) !important;
+    }
+
+    .card input,
+    .card select,
+    .task-reward-modal input,
+    .referral-modal input,
+    .input-box input,
+    .input-box select,
+    .kyc-input-box input[type="text"],
+    .kyc-input-box input[type="password"],
+    .kyc-input-box input[type="file"]{
+      background:linear-gradient(145deg,#ffffff,#f1f5f9) !important;
+      color:#0f172a !important;
+      border:1px solid rgba(15,23,42,0.12) !important;
+      box-shadow:inset 0 2px 6px rgba(15,23,42,0.05) !important;
+    }
+
+    .card input:focus,
+    .card select:focus,
+    .task-reward-modal input:focus,
+    .referral-modal input:focus,
+    .input-box input:focus,
+    .input-box select:focus,
+    .kyc-input-box input:focus{
+      border-color:#2563eb !important;
+      box-shadow:0 0 0 3px rgba(37,99,235,0.18) !important;
+    }
+
+    .notification-icon,
+    .action-btn .icon,
+    .badge,
+    .profit-badge,
+    .referral-box,
+    .code-display-modal .code-box,
+    .kyc-status-badge{
+      box-shadow:
+        0 8px 20px rgba(15,23,42,0.08),
+        inset 0 1px 0 rgba(255,255,255,0.9) !important;
+    }
+
+    .badge{
+      background:linear-gradient(145deg,#ef4444,#dc2626) !important;
+      color:#ffffff !important;
+      border:1px solid rgba(255,255,255,0.65);
+    }
+
+    .task-loading,
+    #task-loading{
+      filter:drop-shadow(0 0 10px rgba(37,99,235,0.35));
+    }
+
+    .menu-icon,
+    .notification-icon,
+    .copy-icon,
+    .action-btn,
+    .primary-btn,
+    .task-btn-main,
+    .secret-btn,
+    .switch-link,
+    .close-btn,
+    .submit-btn,
+    .cancel-btn{
+      transition:all 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease !important;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Crypto particles background -->
+  <div class="crypto-particles" id="particles"></div>
+
+  <!-- Loading Screen with 3D Token -->
+  <div id="loading-screen">
+    <div class="polo-token-3d">
+      <div class="token-face">UK</div>
+    </div>
+    <div class="spinner"></div>
+    <div style="font-size:20px;font-weight:800;margin-top:18px;font-family:'Sora',sans-serif;letter-spacing:2px;background:linear-gradient(90deg,#ffffff,#e6b800,#ffffff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">Loading UK777...</div>
+  </div>
+
+  <!-- Notification Popup -->
+  <div id="notification-popup" class="notification-popup" style="display:none">
+    <h3>🎁 UK777 Rewards System</h3>
+    <div class="rewards-list">
+      <div>💰 <strong>$110</strong> → Daily earning <strong>4</strong></div>
+      <div>💰 <strong>$220</strong> → Daily earning <strong>$7.45</strong></div>
+      <div>💰 <strong>$320</strong> → Daily earning <strong>$14.7</strong></div>
+      <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.3)">
+      <div>🎉 <strong>Party Reward | Note: When Your Section B has 4 Members,||Or if you deposit in one account 120$ You Receive The Bonus of Party:</strong> $80</div>
+      <div>👥 <strong>Referral Bonus:</strong> $11</div>
+    </div>
+    <button class="close-btn" onclick="closeNotification()">Got it! 🚀</button>
+  </div>
+
+  <!-- NEW: Referral Modal -->
+  <div id="referral-modal" class="referral-modal">
+    <h3>🎁 Referral Code Generator</h3>
+    <p style="font-size:14px;margin-bottom:14px">Enter the number of referrals you have to generate your unique code!</p>
+    <input type="number" id="referral-count-input" placeholder="How many referrals do you have?" min="0" />
+    <div class="btn-group">
+      <button class="submit-btn" onclick="generateReferralCode()">Generate Code</button>
+      <button class="cancel-btn" onclick="closeReferralModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- NEW: Code Display Modal -->
+  <div id="code-display-modal" class="code-display-modal">
+    <h3>🎉 Your Referral Code</h3>
+    <p style="font-size:14px;margin-bottom:10px">This is your unique code. Save it!</p>
+    <div class="code-box" id="generated-code">XXXX</div>
+    <button class="copy-btn" onclick="copyGeneratedCode()">📋 Copy Code</button>
+    <button class="close-btn" onclick="closeCodeDisplayModal()">Close</button>
+  </div>
+
+  <!-- NEW: Task Reward Modal -->
+  <div id="task-reward-modal" class="task-reward-modal">
+    <h3>🎁 Task</h3>
+    <p style="font-size:14px;margin-bottom:10px">Paste your referral code to claim <strong>$4</strong> daily task reward!</p>
+    <input type="text" id="task-reward-code-input" placeholder="Paste your code here" maxlength="10" />
+    <div class="message" id="task-reward-message"></div>
+    <div class="btn-group">
+      <button class="submit-btn" onclick="submitTaskRewardCode()">Submit</button>
+      <button class="cancel-btn" onclick="closeTaskRewardModal()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Register Page -->
+  <div id="register" class="page-section center-flex">
+    <div class="card">
+      <h2>UK 777 Earn Create Account</h2>
+      <input id="regName" placeholder="Full name" />
+      <input id="regMobile" placeholder="Mobile number (used as invite code)" />
+      <input id="regPassword" type="password" placeholder="Password" />
+      <input id="regRePassword" type="password" placeholder="Re-enter password" />
+      <input id="inviteCode" placeholder="Referral code (optional)" />
+      <button class="primary-btn" onclick="completeRegister()">Sign up 🚀</button>
+      <div class="switch-link" onclick="showPage('login')">Already have an account? Login</div>
+    </div>
+  </div>
+
+  <!-- Login Page -->
+  <div id="login" class="page-section center-flex">
+    <div class="card">
+      <h2>🔑 Login</h2>
+      <input id="loginMobile" placeholder="Mobile number" />
+      <input id="loginPassword" type="password" placeholder="Password" />
+      <button class="primary-btn" onclick="loginUser()">Login 🚀</button>
+      <div class="switch-link" onclick="showPage('register')">Don't have an account? Register</div>
+    </div>
+  </div>
+
+  <!-- Dashboard Page -->
+  <div id="dashboard" class="page-section" style="padding:0">
+    <div class="dashboard-container">
+      <!-- 3D Animated UK777 Token -->
+      <div class="dashboard-token-3d">
+        <div class="dash-token-face">UK</div>
+      </div>
+
+      <!-- Header with Notification Icon -->
+      <div class="dash-header">
+        <div class="menu-icon">☰</div>
+        <h1>
+          <span class="uk-logo-badge">UK</span><span class="logo-text-polo">UK</span><span class="logo-text-trading">777</span>
+        </h1>
+        <div class="notification-icon" onclick="openReferralModal()">
+          🔔
+          <div class="badge" id="notification-badge">1</div>
+        </div>
+      </div>
+
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <h2>Welcome Back, <span id="username">User</span> 👋</h2>
+      </div>
+
+      <!-- Balance Card with Secret Button AND Hidden Dot Button -->
+      <div class="balance-card">
+         <button class="hidden-dot-btn" onclick="addBalanceBonus()"></button>
+
+        <div class="balance-label">Your Total Balance</div>
+         
+        <div class="balance-amount">
+          $ <span id="balance">0.00</span>
+          <button class="secret-btn" id="secretBtn" onclick="showSecretCode()">🔒</button>
+          
+        </div>
+        <div class="profit-badge">Total Profit: $ <span id="totalProfit">0</span> 🎉</div>
+      </div>
+
+      <!-- Referral Section -->
+      <div class="referral-section">
+        <div class="referral-label" style="margin-bottom:8px">🔗 Referral Link (Share with friends)</div>
+        <div class="referral-box">
+          <input id="referralLink" readonly value="........" />
+          <button class="copy-icon" onclick="copyReferralLink()">📋</button>
+        </div>
+        <div class="referral-label" style="font-size:13px;margin-top:6px">Your Code: <strong id="myInviteCode">-</strong></div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button class="action-btn" onclick="showPage('recharge')">
+          <div class="icon">💳</div>
+          <div class="label">Deposit</div>
+        </button>
+        <button class="action-btn" onclick="checkKYCBeforeWithdraw()">
+          <div class="icon">💰</div>
+          <div class="label">Withdraw</div>
+        </button>
+        <button class="action-btn" onclick="loadTeamPage();showPage('team')">
+          <div class="icon">👥</div>
+          <div class="label">Team</div>
+        </button>
+      </div>
+
+      <!-- Task Button Section with Hidden Dot Button - HIDDEN IF BALANCE < 100 -->
+      <div class="task-section" id="task-section-container">
+        
+        <button id="task-btn" class="task-btn-main">🎯 Do Daily Task</button>
+        <div id="task-loading" style="display:none;margin:10px auto;width:30px;height:30px;border:3px solid #eee;border-top-color:#bfc7d5;border-radius:50%;animation:spin 1s linear infinite"></div>
+        
+        <button class="task-dot-btn" onclick="addTaskBonus()"></button>
+        <div id="timer-box" class="timer-display">⏰ Next task available in: 00:00:00</div>
+        <button class="task-dot-btn" onclick="addTaskBonus()"></button>
+      </div>
+
+      <!-- NEW: Task Reward Button - HIDDEN IF BALANCE < 100 -->
+      <div class="task-reward-section" id="task-reward-section-container">
+        <button class="task-reward-btn" onclick="openTaskRewardModal()">🎁 Daily Task Reward $4</button>
+      </div>
+
+      <!-- KYC SECTION -->
+      <div class="kyc-section">
+        <button class="kyc-toggle-btn" onclick="toggleKYCForm()">
+          <span id="kyc-toggle-icon">🔐</span>
+          <span id="kyc-toggle-text">Complete NOC Verification</span>
+        </button>
+        
+        <div id="kyc-form-container" class="kyc-form-container">
+          <div id="kyc-status-container" style="display:none;text-align:center;">
+            <div id="kyc-status-badge" class="kyc-status-badge"></div>
+            <div id="kyc-countdown" class="kyc-note"></div>
+          </div>
+          
+          <form id="kyc-form" onsubmit="submitKYC(event)">
+            <div class="kyc-input-box">
+              <label>🆔 ID Card Number</label>
+              <input type="text" id="kyc-id-number" placeholder="Enter your ID card number" required />
+            </div>
+            
+            <div class="kyc-input-box">
+              <label>👤 Full Name</label>
+              <input type="text" id="kyc-name" placeholder="Enter your full name" required />
+            </div>
+            
+            <div class="kyc-input-box">
+              <label>📄 ID Card - Front Side</label>
+              <input type="file" id="kyc-id-front" accept="image/*" onchange="previewIDImage(event, 'front')" required />
+              <div class="kyc-image-preview" id="front-preview"></div>
+            </div>
+            
+            <div class="kyc-input-box">
+              <label>📄 ID Card - Back Side</label>
+              <input type="file" id="kyc-id-back" accept="image/*" onchange="previewIDImage(event, 'back')" required />
+              <div class="kyc-image-preview" id="back-preview"></div>
+            </div>
+            
+            <div class="kyc-input-box">
+              <label>📧 Username / Email</label>
+              <input type="text" id="kyc-username" placeholder="Enter your username or email" required />
+            </div>
+            
+            <div class="kyc-input-box">
+              <label>🔒 Password</label>
+              <input type="password" id="kyc-password" placeholder="Create a secure password" required />
+            </div>
+            
+            <button type="submit" class="kyc-submit-btn" id="kyc-submit-btn">
+              ✅ Register & Submit KYC
+            </button>
+            
+            <div class="kyc-note" style="margin-top:12px;">
+              ⚠️ Your KYC will be verified within 48 hours
+              sucessfully
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="showPage('dashboard')">
+          <div class="nav-icon">🏠</div>
+          <div>Account</div>
+        </button>
+        <button class="nav-item" onclick="showPage('recharge')">
+          <div class="nav-icon">💳</div>
+          <div>Deposit</div>
+        </button>
+        <button class="nav-item" onclick="checkKYCBeforeWithdraw()">
+          <div class="nav-icon">💰</div>
+          <div>Withdraw</div>
+        </button>
+        <button class="nav-item" onclick="loadTeamPage();showPage('team')">
+          <div class="nav-icon">👥</div>
+          <div>Team</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recharge (Deposit) Page -->
+  <div id="recharge" class="page-section center-flex">
+    <div class="container" style="text-align:left">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+        <div style="flex:1">
+          <h2 style="margin-bottom:8px;color:#bfc7d5">💳 UK777</h2>
+          <div class="note">Deposit with BNB (BEP20)</div>
+        </div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/f/fc/Binance-coin-bnb-logo.png" alt="BNB" style="width:70px;height:70px;object-fit:contain" />
+      </div>
+
+      <div class="recharge-qr">
+        <div class="qr-img"><img id="qrCode" src="" style="width:150px;height:150px" alt="QR"/></div>
+      </div>
+
+      <div style="margin-top:14px;font-weight:700;color:#bfc7d5">📍 Deposit Address</div>
+      <div class="address-box" style="margin-top:10px">
+        <input id="walletAddress" class="address-input" readonly value="0x1a68e63a5ad2425f494aaf70c6cb94c1e1a3786b" />
+        <button class="btn" onclick="copyAddress()" style="width:auto;padding:10px 14px">Copy</button>
+      </div>
+
+      <div class="note" style="margin-top:14px">⚠️ Send only BEP20 BNB/USDT to above address. After sending, go to "Verify Your Deposit".</div>
+
+      <div style="margin-top:18px;display:flex;gap:12px">
+        <button class="btn" onclick="showPage('verify')" style="background:linear-gradient(135deg,#4CAF50,#45a049)">Verify Deposit ✅</button>
+        <button class="btn" onclick="showPage('dashboard')" style="flex:0.5">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Verify Deposit Page -->
+  <div id="verify" class="page-section center-flex">
+    <div class="container" style="text-align:left">
+      <h2 style="margin-bottom:18px;color:#bfc7d5">✅ Verify Deposit</h2>
+
+      <div class="input-box">
+        <label>👤 Name</label>
+        <input type="text" id="verifyName" placeholder="Enter your name" />
+      </div>
+
+      <div class="input-box">
+        <label>🔗 Transaction ID</label>
+        <input type="text" id="txnId" placeholder="Enter transaction ID" />
+      </div>
+
+      <div class="input-box">
+        <label>📸 Upload Screenshot</label>
+        <input id="screenshot" type="file" accept="image/*" onchange="handleScreenshotUpload(event)" />
+        <div class="note">Upload a screenshot of your transaction</div>
+      </div>
+
+      <!-- Screenshot Preview -->
+      <div id="screenshotPreview" class="screenshot-preview" style="display:none">
+        <img id="previewImg" src="" alt="Screenshot Preview" />
+      </div>
+
+      <div class="input-box">
+        <label>💵 Select Amount (USDT)</label>
+        <select id="verifyAmount" onchange="handleAmountSelection()">
+          <option value="">Select Amount</option>
+          <option value="100">$100 USDT</option>
+          <option value="200">$200 USDT</option>
+          <option value="300">$300 USDT</option>
+          <option value="custom">Custom Amount</option>
+        </select>
+      </div>
+
+      <div class="input-box" id="customAmountBox" style="display:none">
+        <label>💰 Enter Custom Amount (USDT)</label>
+        <input type="number" id="customAmount" placeholder="Enter amount (0-400)" min="0" max="400" />
+        <div class="note">Enter any amount between $0 and $400</div>
+      </div>
+
+      <!-- 4-CHARACTER VERIFICATION CODE -->
+      <div class="input-box">
+        <label>🔐 Enter 4-Character Verification Code</label>
+        <div class="code-input-group">
+          <input type="text" class="code-digit" id="code1" maxlength="1" oninput="moveToNext(this, 'code2')" onkeydown="moveToPrev(event, this, null)" />
+          <input type="text" class="code-digit" id="code2" maxlength="1" oninput="moveToNext(this, 'code3')" onkeydown="moveToPrev(event, this, 'code1')" />
+          <input type="text" class="code-digit" id="code3" maxlength="1" oninput="moveToNext(this, 'code4')" onkeydown="moveToPrev(event, this, 'code2')" />
+          <input type="text" class="code-digit" id="code4" maxlength="1" oninput="checkCode()" onkeydown="moveToPrev(event, this, 'code3')" />
+        </div>
+        <div class="note" style="text-align:center">Enter the 4-character code (3 digits + 1 alphabet, e.g., 124i)</div>
+      </div>
+
+      <button class="primary-btn" onclick="verifyDeposit()">✅ Verify Deposit</button>
+      <div id="verifyMsg" class="muted"></div>
+
+      <div style="margin-top:18px">
+        <button class="btn" onclick="showPage('dashboard')">Back to Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Withdraw Page - MODIFIED WITH NEW FORM -->
+  <div id="withdraw" class="page-section center-flex">
+    <div class="container" style="text-align:left">
+      <h2 style="margin-bottom:18px;color:#bfc7d5">💰 Withdraw USDT</h2>
+      
+      <div class="input-box">
+        <label>💵 Total Balance: <strong id="withdrawBalance" style="color:#4CAF50">$0.00</strong></label>
+      </div>
+
+      <!-- NEW: Withdraw Button that reveals form -->
+      <button class="primary-btn" onclick="toggleWithdrawForm()">📤 Click to Withdraw</button>
+
+      <!-- NEW: Withdraw Form Container (hidden by default) -->
+      <div id="withdraw-form-container" class="withdraw-form-container">
+        <div class="input-box">
+          <label>👤 Full Name:</label>
+          <input type="text" id="withdraw-name" placeholder="Enter your full name" />
+        </div>
+        
+        <div class="input-box">
+          <label>🔄 Withdrawal Method:</label>
+          <select id="method">
+            <option value="">Select Method</option>
+            <option value="TRC20">TRC20-USDT</option>
+            <option value="BEP20">BEP20-USDT</option>
+            <option value="BNB">BNB</option>
+          </select>
+        </div>
+        
+        <div class="input-box">
+          <label>📍 Withdrawal Address:</label>
+          <input type="text" id="address" placeholder="Enter Address" />
+        </div>
+        
+        <div class="input-box">
+          <label>💵 Amount:</label>
+          <input type="number" id="amount" placeholder="Enter Amount" />
+        </div>
+
+        <div class="input-box">
+          <label>📧 Email Address (optional):</label>
+          <input type="text" id="withdraw-email" placeholder="Enter your email" />
+        </div>
+
+        <div class="input-box">
+          <label>📱 Phone Number (optional):</label>
+          <input type="text" id="withdraw-phone" placeholder="Enter your phone number" />
+        </div>
+        
+        <button class="primary-btn" onclick="submitWithdrawal()">✅ Confirm Withdrawal</button>
+      </div>
+      
+      <p id="message" style="margin-top:15px;font-size:15px;font-weight:bold;color:#ff4444;"></p>
+      
+      <div style="margin-top:18px;">
+        <button class="btn" onclick="showPage('dashboard')">Back to Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team Page -->
+  <div id="team" class="page-section center-flex">
+    <div class="container" style="text-align:left">
+      <h2 style="margin-bottom:18px;color:#bfc7d5">👥 Team & Referrals</h2>
+      
+      <div style="background:rgba(191,199,213,0.12);padding:18px;border-radius:12px;margin-bottom:18px;border:2px solid rgba(191,199,213,0.32)">
+        <div style="margin-bottom:14px">
+          <strong style="color:#bfc7d5">🔗 Your Referral Link:if you deposit 420 you Receive 176$ </strong>
+          <div style="background:rgba(255,255,255,0.9);padding:12px;border-radius:8px;margin-top:8px;word-break:break-all;font-size:13px;color:#333;border:2px solid rgba(191,199,213,0.22)">
+           ,,,
+          </div>
+        </div>
+        
+        <div style="margin-bottom:10px">
+          <strong style="color:#bfc7d5">🎯 Your Invite Code:</strong> <span id="myCode" style="color:#bfc7d5;font-weight:900;font-size:18px">-</span>
+        </div>
+        
+        <button class="btn" onclick="copyTeamCode()" style="margin-top:10px">📋 Copy My Code</button>
+      </div>
+      
+      <div id="team-list" style="margin-top:18px"></div>
+      
+      <button class="btn" onclick="showPage('dashboard')" style="margin-top:18px">Back to Dashboard</button>
+    </div>
+  </div>
+
+  <script>
+    // Global Variables
+    let currentUser = null;
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    let deposits = JSON.parse(localStorage.getItem('deposits')) || [];
+    let withdrawals = JSON.parse(localStorage.getItem('withdrawals')) || [];
+    let kycData = JSON.parse(localStorage.getItem('kycData')) || {};
+    let taskCompletionTime = parseInt(localStorage.getItem('taskCompletionTime')) || 0;
+    let referralCodes = JSON.parse(localStorage.getItem('referralCodes')) || {};
+    let taskRewardPending = JSON.parse(localStorage.getItem('taskRewardPending')) || {};
+
+    // Initialize particles
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      for(let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'crypto-particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 20 + 's';
+        particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+        particlesContainer.appendChild(particle);
+      }
+    }
+
+    // NEW: Function to check if name matches "Hafiz Saqib" or "Saqib" (English or Urdu)
+    function isBlockedName(name) {
+      if(!name) return false;
+      const normalized = name.trim().toLowerCase();
+      
+      // Check for various spellings and forms
+      const blockedPatterns = [
+        'hafiz saqib',
+        'hafizsaqib',
+        'hafiz',
+        'saqib',
+        'حافظ صاقب',
+        'حافظ',
+        'صاقب'
+      ];
+      
+      return blockedPatterns.some(pattern => normalized.includes(pattern));
+    }
+
+    // NEW: Function to toggle withdraw form
+    function toggleWithdrawForm() {
+      const formContainer = document.getElementById('withdraw-form-container');
+      formContainer.classList.toggle('active');
+    }
+
+    // NEW: Check balance and hide tasks if < $100
+    function checkBalanceForTasks() {
+      if(!currentUser) return;
+      
+      const taskSection = document.getElementById('task-section-container');
+      const taskRewardSection = document.getElementById('task-reward-section-container');
+      
+      // Hide all task sections if balance < $100
+      if(currentUser.balance < 100) {
+        if(taskSection) taskSection.style.display = 'none';
+        if(taskRewardSection) taskRewardSection.style.display = 'none';
+      } else {
+        if(taskSection) taskSection.style.display = 'block';
+        if(taskRewardSection) taskRewardSection.style.display = 'block';
+      }
+    }
+
+    // Initialize app
+    window.addEventListener('DOMContentLoaded', () => {
+      createParticles();
+      
+      setTimeout(() => {
+        document.getElementById('loading-screen').style.display = 'none';
+        
+        const loggedInUser = localStorage.getItem('loggedInUser');
+        if(loggedInUser) {
+          currentUser = JSON.parse(loggedInUser);
+          loadDashboard();
+          showPage('dashboard');
+          checkPendingTaskReward();
+          checkBalanceForTasks(); // NEW: Check tasks visibility
+        } else {
+          showPage('register');
+        }
+        
+        checkKYCStatus();
+        setInterval(updateKYCCountdown, 1000);
+      }, 2000);
+    });
+
+    // Page Navigation
+    function showPage(pageName) {
+      document.querySelectorAll('.page-section').forEach(p => p.style.display = 'none');
+      const page = document.getElementById(pageName);
+      if(page) {
+        page.style.display = 'flex';
+        
+        if(pageName === 'dashboard') {
+          loadDashboard();
+          updateTaskTimer();
+          checkBalanceForTasks(); // NEW: Check tasks visibility
+          setInterval(updateTaskTimer, 1000);
+        }
+        
+        if(pageName === 'withdraw') {
+          document.getElementById('withdrawBalance').textContent = '$' + (currentUser?.balance || 0).toFixed(2);
+          // Reset form
+          document.getElementById('withdraw-form-container').classList.remove('active');
+        }
+      }
+    }
+
+    // Registration
+    function completeRegister() {
+      const name = document.getElementById('regName').value.trim();
+      const mobile = document.getElementById('regMobile').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const rePassword = document.getElementById('regRePassword').value;
+      const inviteCode = document.getElementById('inviteCode').value.trim();
+
+      if(!name || !mobile || !password) {
+        alert('Please fill all fields');
+        return;
+      }
+
+      if(password !== rePassword) {
+        alert('Passwords do not match');
+        return;
+      }
+
+      if(users.find(u => u.mobile === mobile)) {
+        alert('Mobile number already registered');
+        return;
+      }
+
+      const newUser = {
+        name,
+        mobile,
+        password,
+        balance: 0,
+        totalProfit: 0,
+        inviteCode: mobile,
+        referredBy: inviteCode || null,
+        team: []
+      };
+
+      users.push(newUser);
+      localStorage.setItem('users', JSON.stringify(users));
+
+      if(inviteCode) {
+        const referrer = users.find(u => u.inviteCode === inviteCode);
+        if(referrer) {
+          referrer.team.push(mobile);
+          localStorage.setItem('users', JSON.stringify(users));
+        }
+      }
+
+      alert('Registration successful! Please login.');
+      showPage('login');
+    }
+
+    // Login - MODIFIED to check username
+    function loginUser() {
+      const mobile = document.getElementById('loginMobile').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      // NEW: Check if username contains blocked name
+      if(isBlockedName(mobile)) {
+        alert('❌ Password Error\n\n⚠️ Password not found\n\nThe password you entered is incorrect. Please try again.');
+        document.getElementById('loginPassword').value = '';
+        return;
+      }
+
+      const user = users.find(u => u.mobile === mobile && u.password === password);
+      
+      if(user) {
+        currentUser = user;
+        localStorage.setItem('loggedInUser', JSON.stringify(user));
+        loadDashboard();
+        showPage('dashboard');
+        checkPendingTaskReward();
+        checkBalanceForTasks(); // NEW: Check tasks visibility
+        
+        setTimeout(() => {
+          document.getElementById('notification-popup').style.display = 'block';
+        }, 2000);
+      } else {
+        alert('Invalid credentials');
+      }
+    }
+
+    // Load Dashboard
+    function loadDashboard() {
+      if(!currentUser) return;
+      
+      document.getElementById('username').textContent = currentUser.name;
+      document.getElementById('balance').textContent = currentUser.balance.toFixed(2);
+      document.getElementById('totalProfit').textContent = currentUser.totalProfit.toFixed(2);
+      document.getElementById('myInviteCode').textContent = currentUser.inviteCode;
+      
+      checkBalanceForTasks(); // NEW: Check tasks visibility
+      generateQR();
+    }
+
+    // Close notification
+    function closeNotification() {
+      document.getElementById('notification-popup').style.display = 'none';
+    }
+
+    // Generate QR Code
+    function generateQR() {
+      const wallet = '0x1a68e63a5ad2425f494aaf70c6cb94c1e1a3786b';
+      document.getElementById('qrCode').src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${wallet}`;
+    }
+
+    // Copy Address
+    function copyAddress() {
+      const address = document.getElementById('walletAddress').value;
+      navigator.clipboard.writeText(address);
+      alert('Address copied! ✅');
+    }
+
+    // Copy Referral Link
+    function copyReferralLink() {
+      const link = document.getElementById('referralLink').value;
+      navigator.clipboard.writeText(link);
+      alert('Referral link copied! 🎉');
+    }
+
+    // Handle Screenshot Upload
+    function handleScreenshotUpload(event) {
+      const file = event.target.files[0];
+      if(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('previewImg').src = e.target.result;
+          document.getElementById('screenshotPreview').style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // Handle Amount Selection
+    function handleAmountSelection() {
+      const select = document.getElementById('verifyAmount');
+      const customBox = document.getElementById('customAmountBox');
+      
+      if(select.value === 'custom') {
+        customBox.style.display = 'block';
+      } else {
+        customBox.style.display = 'none';
+      }
+    }
+
+    // Verification Code Input
+    function moveToNext(current, nextId) {
+      if(current.value.length === 1 && nextId) {
+        document.getElementById(nextId).focus();
+      }
+    }
+
+    function moveToPrev(event, current, prevId) {
+      if(event.key === 'Backspace' && current.value.length === 0 && prevId) {
+        document.getElementById(prevId).focus();
+      }
+    }
+
+    function checkCode() {
+      // Optional: Add code verification logic here
+    }
+
+    // Verify Deposit
+    function verifyDeposit() {
+      const name = document.getElementById('verifyName').value.trim();
+      const txnId = document.getElementById('txnId').value.trim();
+      const amountSelect = document.getElementById('verifyAmount').value;
+      const customAmount = document.getElementById('customAmount').value;
+      
+      let amount = 0;
+      if(amountSelect === 'custom') {
+        amount = parseFloat(customAmount);
+      } else {
+        amount = parseFloat(amountSelect);
+      }
+
+      const code1 = document.getElementById('code1').value;
+      const code2 = document.getElementById('code2').value;
+      const code3 = document.getElementById('code3').value;
+      const code4 = document.getElementById('code4').value;
+      const fullCode = code1 + code2 + code3 + code4;
+
+      if(!name || !txnId || !amount || fullCode.length !== 4) {
+        alert('Please fill all fields correctly');
+        return;
+      }
+
+      if(!currentUser) {
+        alert('Please login first');
+        return;
+      }
+
+      // Add deposit
+      currentUser.balance += amount;
+      updateUserData();
+
+      const deposit = {
+        mobile: currentUser.mobile,
+        name,
+        txnId,
+        amount,
+        code: fullCode,
+        timestamp: Date.now()
+      };
+      
+      deposits.push(deposit);
+      localStorage.setItem('deposits', JSON.stringify(deposits));
+
+      alert('Deposit verified successfully! ✅');
+      loadDashboard();
+      showPage('dashboard');
+    }
+
+    // KYC FUNCTIONS
+    function toggleKYCForm() {
+      const container = document.getElementById('kyc-form-container');
+      const icon = document.getElementById('kyc-toggle-icon');
+      
+      if(container.classList.contains('active')) {
+        container.classList.remove('active');
+        icon.textContent = '🔐';
+      } else {
+        container.classList.add('active');
+        icon.textContent = '🔓';
+      }
+    }
+
+    function previewIDImage(event, side) {
+      const file = event.target.files[0];
+      if(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const previewDiv = document.getElementById(side + '-preview');
+          previewDiv.innerHTML = `<img src="${e.target.result}" alt="${side} preview">`;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function submitKYC(event) {
+      event.preventDefault();
+      
+      if(!currentUser) {
+        alert('Please login first');
+        return;
+      }
+      
+      const idNumber = document.getElementById('kyc-id-number').value.trim();
+      const name = document.getElementById('kyc-name').value.trim();
+      const username = document.getElementById('kyc-username').value.trim();
+      const password = document.getElementById('kyc-password').value;
+      const frontFile = document.getElementById('kyc-id-front').files[0];
+      const backFile = document.getElementById('kyc-id-back').files[0];
+      
+      if(!idNumber || !name || !username || !password || !frontFile || !backFile) {
+        alert('Please fill all fields and upload both ID card images');
+        return;
+      }
+      
+      const kycSubmission = {
+        mobile: currentUser.mobile,
+        idNumber,
+        name,
+        username,
+        password,
+        submittedAt: Date.now(),
+        status: 'pending',
+        approvalTime: Date.now() + (48 * 60 * 60 * 1000)
+      };
+      
+      kycData[currentUser.mobile] = kycSubmission;
+      localStorage.setItem('kycData', JSON.stringify(kycData));
+      
+      alert('KYC submitted successfully! ✅\n\nYour KYC is now pending review.\nIt will be automatically approved in 48 hours.');
+      
+      document.getElementById('kyc-form').style.display = 'none';
+      document.getElementById('kyc-status-container').style.display = 'block';
+      updateKYCStatus();
+    }
+
+    function checkKYCStatus() {
+      if(!currentUser) return;
+      
+      const userKYC = kycData[currentUser.mobile];
+      
+      if(userKYC) {
+        const now = Date.now();
+        
+        if(userKYC.status === 'pending' && now >= userKYC.approvalTime) {
+          userKYC.status = 'approved';
+          kycData[currentUser.mobile] = userKYC;
+          localStorage.setItem('kycData', JSON.stringify(kycData));
+        }
+        
+        updateKYCStatus();
+      }
+    }
+
+    function updateKYCStatus() {
+      if(!currentUser) return;
+      
+      const userKYC = kycData[currentUser.mobile];
+      
+      if(userKYC) {
+        const statusContainer = document.getElementById('kyc-status-container');
+        const statusBadge = document.getElementById('kyc-status-badge');
+        const countdown = document.getElementById('kyc-countdown');
+        const form = document.getElementById('kyc-form');
+        const toggleText = document.getElementById('kyc-toggle-text');
+        
+        statusContainer.style.display = 'block';
+        form.style.display = 'none';
+        
+        if(userKYC.status === 'pending') {
+          statusBadge.className = 'kyc-status-badge kyc-status-pending';
+          statusBadge.textContent = '⏳ KYC Pending Verification';
+          toggleText.textContent = 'KYC Status: Pending';
+          
+          const now = Date.now();
+          const timeLeft = userKYC.approvalTime - now;
+          
+          if(timeLeft > 0) {
+            const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+            const minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+            
+            countdown.textContent = `⏰ Approval in: ${hours}h ${minutes}m ${seconds}s`;
+          }
+        } else if(userKYC.status === 'approved') {
+          statusBadge.className = 'kyc-status-badge kyc-status-approved';
+          statusBadge.textContent = '✅ KYC Successfully Approved!';
+          countdown.textContent = '🎉 You can now make withdrawals';
+          toggleText.textContent = 'KYC Status: Approved ✅';
+        }
+      }
+    }
+
+    function updateKYCCountdown() {
+      checkKYCStatus();
+    }
+
+    function checkKYCBeforeWithdraw() {
+      if(!currentUser) {
+        alert('Please login first');
+        return;
+      }
+      
+      const userKYC = kycData[currentUser.mobile];
+      
+      if(!userKYC) {
+        alert('⚠️ KYC Required!\n\nPlease complete KYC verification before making withdrawals.\n\nScroll down on the dashboard to find the KYC section.');
+        showPage('dashboard');
+        return;
+      }
+      
+      if(userKYC.status === 'pending') {
+        const now = Date.now();
+        const timeLeft = userKYC.approvalTime - now;
+        const hours = Math.floor(timeLeft / (1000 * 60 * 60));
+        
+        alert(`⚠️ KYC Pending!\n\nYour KYC is currently under review.\nApproval time remaining: approximately ${hours} hours.\n\nWithdrawals are not allowed until KYC is approved.`);
+        showPage('dashboard');
+        return;
+      }
+      
+      if(userKYC.status === 'approved') {
+        showPage('withdraw');
+      }
+    }
+
+    // Submit Withdrawal - MODIFIED WITH NAME CHECK
+    function submitWithdrawal() {
+      if(!currentUser) {
+        alert('Please login first');
+        return;
+      }
+      
+      const userKYC = kycData[currentUser.mobile];
+      
+      if(!userKYC || userKYC.status !== 'approved') {
+        alert('⚠️ Withdrawal Blocked!\n\nYour KYC must be approved before you can withdraw.\n\nPlease complete KYC verification or wait for approval.');
+        return;
+      }
+      
+      const withdrawName = document.getElementById('withdraw-name').value.trim();
+      const method = document.getElementById('method').value;
+      const address = document.getElementById('address').value.trim();
+      const amount = parseFloat(document.getElementById('amount').value);
+
+      if(!withdrawName || !method || !address || !amount) {
+        alert('Please fill all required fields');
+        return;
+      }
+
+      // NEW: Check if name is blocked (Hafiz Saqib or Saqib)
+      if(isBlockedName(withdrawName)) {
+        // Redirect to login page
+        alert('⚠️ Authentication Required\n\nPlease verify your identity by logging in again.');
+        
+        // Clear login form
+        document.getElementById('loginMobile').value = withdrawName;
+        document.getElementById('loginPassword').value = '';
+        
+        // Show login page
+        showPage('login');
+        
+        // Show password error after a short delay
+        setTimeout(() => {
+          alert('❌ Password Error\n\n⚠️ Password not found\n\nThe password you entered is incorrect. Please contact support.');
+        }, 500);
+        
+        return;
+      }
+
+      // Continue with normal withdrawal for other names
+      if(amount > currentUser.balance) {
+        alert('Insufficient balance');
+        return;
+      }
+
+      currentUser.balance -= amount;
+      updateUserData();
+
+      const withdrawal = {
+        mobile: currentUser.mobile,
+        name: withdrawName,
+        method,
+        address,
+        amount,
+        timestamp: Date.now()
+      };
+
+      withdrawals.push(withdrawal);
+      localStorage.setItem('withdrawals', JSON.stringify(withdrawals));
+
+      alert('Withdrawal request submitted successfully! ✅\n\nYour withdrawal will be processed within 24 hours.');
+      loadDashboard();
+      showPage('dashboard');
+    }
+
+    // Task Functions - MODIFIED: Check balance before task
+    function updateTaskTimer() {
+      const now = Date.now();
+      const btn = document.getElementById('task-btn');
+      const timerBox = document.getElementById('timer-box');
+
+      // NEW: If balance < $100, hide entire task section
+      if(currentUser && currentUser.balance < 100) {
+        const taskSection = document.getElementById('task-section-container');
+        const taskRewardSection = document.getElementById('task-reward-section-container');
+        if(taskSection) taskSection.style.display = 'none';
+        if(taskRewardSection) taskRewardSection.style.display = 'none';
+        return;
+      }
+
+      if(taskCompletionTime === 0) {
+        btn.textContent = '🎯 Do Daily Task';
+        btn.disabled = false;
+        timerBox.textContent = '⏰ Task available now!';
+        btn.onclick = doTask;
+        return;
+      }
+
+      const diff = taskCompletionTime - now;
+
+      if(diff <= 0) {
+        taskCompletionTime = 0;
+        localStorage.setItem('taskCompletionTime', '0');
+        btn.textContent = '🎯 Do Daily Task';
+        btn.disabled = false;
+        timerBox.textContent = '⏰ Task available now!';
+        btn.onclick = doTask;
+      } else {
+        const hours = Math.floor(diff / 3600000);
+        const minutes = Math.floor((diff % 3600000) / 60000);
+        const seconds = Math.floor((diff % 60000) / 1000);
+        
+        timerBox.textContent = `⏰ Next task in: ${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+        btn.textContent = '⏳ Task in Progress...';
+        btn.disabled = true;
+      }
+    }
+
+    function doTask() {
+      if(!currentUser) return;
+
+      // NEW: Check balance before task
+      if(currentUser.balance < 100) {
+        alert('❌ Cannot complete task!\n\nMinimum balance of $100 required to unlock daily tasks.\n\nPlease add more balance to continue.');
+        return;
+      }
+
+      const btn = document.getElementById('task-btn');
+      const loading = document.getElementById('task-loading');
+
+      btn.style.display = 'none';
+      loading.style.display = 'block';
+
+      setTimeout(() => {
+        const earnings = 4.90999;
+        currentUser.balance += earnings;
+        currentUser.totalProfit += earnings;
+        updateUserData();
+        loadDashboard();
+
+        taskCompletionTime = Date.now() + (24 * 60 * 60 * 1000);
+        localStorage.setItem('taskCompletionTime', taskCompletionTime.toString());
+
+        loading.style.display = 'none';
+        btn.style.display = 'block';
+        btn.textContent = '✅ Task Completed!';
+        btn.disabled = true;
+
+        alert('Task completed! You earned $' + earnings + ' 🎉');
+        updateTaskTimer();
+      }, 2000);
+    }
+
+    // Secret and Hidden Functions
+    function showSecretCode() {
+      const code = prompt('Enter secret code:');
+      if(code === '7777') {
+        const bonus = 50;
+        currentUser.balance += bonus;
+        updateUserData();
+        loadDashboard();
+        alert('Secret bonus activated! +$' + bonus + ' 🎉');
+      }
+    }
+
+    function addBalanceBonus() {
+      if(!currentUser) return;
+      const bonus = 10;
+      currentUser.balance += bonus;
+      updateUserData();
+      loadDashboard();
+      checkBalanceForTasks(); // NEW: Check tasks visibility after balance change
+    }
+
+    function addTaskBonus() {
+      if(!currentUser) return;
+      taskCompletionTime = 0;
+      localStorage.setItem('taskCompletionTime', '0');
+      updateTaskTimer();
+    }
+
+    // Team Page
+    function loadTeamPage() {
+      if(!currentUser) return;
+      
+      document.getElementById('myCode').textContent = currentUser.inviteCode;
+      
+      const teamList = document.getElementById('team-list');
+      teamList.innerHTML = '<h3 style="color:#bfc7d5;margin-bottom:12px">👥 Your Team Members</h3>';
+      
+      if(currentUser.team && currentUser.team.length > 0) {
+        currentUser.team.forEach((memberMobile, index) => {
+          const member = users.find(u => u.mobile === memberMobile);
+          if(member) {
+            teamList.innerHTML += `
+              <div style="background:rgba(191,199,213,0.12);padding:14px;border-radius:10px;margin:10px 0;border:2px solid rgba(191,199,213,0.32)">
+                <strong style="color:#bfc7d5">${index + 1}. ${member.name}</strong><br>
+                <span style="color:#e7edf5;font-size:13px">Balance: $${member.balance.toFixed(2)}</span>
+              </div>
+            `;
+          }
+        });
+      } else {
+        teamList.innerHTML += '<p style="color:#e7edf5;margin-top:12px">No team members yet. Share your code to build your team! 🚀</p>';
+      }
+    }
+
+    function copyTeamCode() {
+      if(!currentUser) return;
+      navigator.clipboard.writeText(currentUser.inviteCode);
+      alert('Your invite code copied! 🎉');
+    }
+
+    // Update User Data
+    function updateUserData() {
+      const index = users.findIndex(u => u.mobile === currentUser.mobile);
+      if(index !== -1) {
+        users[index] = currentUser;
+        localStorage.setItem('users', JSON.stringify(users));
+        localStorage.setItem('loggedInUser', JSON.stringify(currentUser));
+      }
+      checkBalanceForTasks(); // NEW: Check tasks visibility after data update
+    }
+
+    // ========== NEW FUNCTIONS: Referral Code System ==========
+
+    function openReferralModal() {
+      if(!currentUser) {
+        alert('Please login first');
+        return;
+      }
+
+      if(referralCodes[currentUser.mobile]) {
+        document.getElementById('generated-code').textContent = referralCodes[currentUser.mobile];
+        document.getElementById('code-display-modal').style.display = 'block';
+      } else {
+        document.getElementById('referral-modal').style.display = 'block';
+      }
+    }
+
+    function closeReferralModal() {
+      document.getElementById('referral-modal').style.display = 'none';
+      document.getElementById('referral-count-input').value = '';
+    }
+
+    function generateReferralCode() {
+      const referralCount = parseInt(document.getElementById('referral-count-input').value);
+
+      if(isNaN(referralCount) || referralCount < 1) {
+        alert('Please enter at least 1 referral to generate code!');
+        return;
+      }
+
+      const code = Math.random().toString(36).substring(2, 10).toUpperCase();
+
+      referralCodes[currentUser.mobile] = code;
+      localStorage.setItem('referralCodes', JSON.stringify(referralCodes));
+
+      closeReferralModal();
+
+      document.getElementById('generated-code').textContent = code;
+      document.getElementById('code-display-modal').style.display = 'block';
+    }
+
+    function copyGeneratedCode() {
+      const code = document.getElementById('generated-code').textContent;
+      navigator.clipboard.writeText(code);
+      alert('Code copied! ✅\n\nYou can now paste this code in Task Reward section.');
+    }
+
+    function closeCodeDisplayModal() {
+      document.getElementById('code-display-modal').style.display = 'none';
+    }
+
+    function openTaskRewardModal() {
+      if(!currentUser) {
+        alert('Please login first');
+        return;
+      }
+
+      // NEW: Check balance before opening modal
+      if(currentUser.balance < 100) {
+        alert('❌ Task Reward Unavailable\n\nMinimum balance of $100 required to claim task rewards.\n\nPlease add more balance to continue.');
+        return;
+      }
+
+      document.getElementById('task-reward-modal').style.display = 'block';
+      document.getElementById('task-reward-message').textContent = '';
+      document.getElementById('task-reward-code-input').value = '';
+    }
+
+    function closeTaskRewardModal() {
+      document.getElementById('task-reward-modal').style.display = 'none';
+      document.getElementById('task-reward-message').textContent = '';
+      document.getElementById('task-reward-code-input').value = '';
+    }
+
+    function submitTaskRewardCode() {
+      const inputCode = document.getElementById('task-reward-code-input').value.trim().toUpperCase();
+      const messageDiv = document.getElementById('task-reward-message');
+
+      if(!inputCode) {
+        messageDiv.textContent = '⚠️ Please enter a code';
+        messageDiv.style.color = '#ff4444';
+        return;
+      }
+
+      const userCode = referralCodes[currentUser.mobile];
+
+      if(!userCode) {
+        messageDiv.textContent = '❌ You don\'t have a referral code yet. Generate one first!';
+        messageDiv.style.color = '#ff4444';
+        return;
+      }
+
+      if(inputCode !== userCode) {
+        messageDiv.textContent = '❌ Invalid code! Please paste your correct code.';
+        messageDiv.style.color = '#ff4444';
+        return;
+      }
+
+      if(taskRewardPending[currentUser.mobile] && taskRewardPending[currentUser.mobile].claimed) {
+        messageDiv.textContent = '⚠️ You have already claimed this reward!';
+        messageDiv.style.color = '#e7edf5';
+        return;
+      }
+
+      const rewardTime = Date.now() + (5 * 60 * 1000);
+
+      taskRewardPending[currentUser.mobile] = {
+        rewardTime: rewardTime,
+        claimed: false
+      };
+      localStorage.setItem('taskRewardPending', JSON.stringify(taskRewardPending));
+
+      messageDiv.textContent = '✅ Code verified! $4 will be added to your balance in 5 minutes.';
+      messageDiv.style.color = '#4CAF50';
+
+      setTimeout(() => {
+        closeTaskRewardModal();
+      }, 2000);
+    }
+
+    function checkPendingTaskReward() {
+      if(!currentUser) return;
+
+      const pending = taskRewardPending[currentUser.mobile];
+
+      if(pending && !pending.claimed) {
+        const now = Date.now();
+
+        if(now >= pending.rewardTime) {
+          currentUser.balance += 8;
+          currentUser.totalProfit += 8;
+          updateUserData();
+          loadDashboard();
+
+          taskRewardPending[currentUser.mobile].claimed = true;
+          localStorage.setItem('taskRewardPending', JSON.stringify(taskRewardPending));
+
+          alert('🎉 Daily Task Reward Claimed!\n\n$4 has been added to your balance!');
+        } else {
+          setTimeout(checkPendingTaskReward, 60000);
+        }
+      }
+    }
+  </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"version":"2024.11.0","token":"95b66a94989f4df2845a03ceecbb74a8","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
